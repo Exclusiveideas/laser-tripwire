@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Alert {
+  id           String   @id @default(uuid())
+  timestamp    DateTime @default(now())
+  triggerCount Int
+  deviceId     String
+  imageUrl     String
+  acknowledged Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Device {
+  id            String    @id
+  name          String
+  lastHeartbeat DateTime?
+  wifiStrength  Int?
+  uptime        Int?
+  isOnline      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Setting {
+  key   String @id
+  value String
+}
