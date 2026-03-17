@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { uploadImage } from "@/lib/cloudinary";
 import { sendAlertNotification } from "@/lib/telegram";
-import { triggerNewAlert } from "@/lib/pusher";
+import { triggerNewAlert, triggerAlarmChange } from "@/lib/pusher";
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     if (apiKey !== process.env.API_KEY) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     if (armedSetting?.value === "false") {
       return NextResponse.json(
         { success: false, message: "System is disarmed" },
-        { status: 200 }
+        { status: 200 },
       );
     }
 
@@ -31,11 +31,12 @@ export async function POST(request: NextRequest) {
     if (!imageFile) {
       return NextResponse.json(
         { success: false, message: "No image provided" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const timestamp = (formData.get("timestamp") as string) || new Date().toISOString();
+    const timestamp =
+      (formData.get("timestamp") as string) || new Date().toISOString();
     const triggerCount = parseInt(formData.get("trigger_count") as string) || 1;
     const deviceId = (formData.get("device_id") as string) || "esp32-cam-01";
 
@@ -53,6 +54,29 @@ export async function POST(request: NextRequest) {
         imageUrl,
       },
     });
+
+    // Set alarm state to active
+    const alarmState = await prisma.alarmState.upsert({
+      where: { deviceId },
+      update: {
+        alarmActive: true,
+        triggeredAt: new Date(),
+        triggerCount: { increment: 1 },
+      },
+      create: {
+        deviceId,
+        alarmActive: true,
+        triggeredAt: new Date(),
+        triggerCount: 1,
+      },
+    });
+
+    // Notify dashboard of alarm activation (non-blocking)
+    triggerAlarmChange({
+      deviceId,
+      alarmActive: true,
+      triggeredAt: alarmState.triggeredAt?.toISOString() ?? null,
+    }).catch(console.error);
 
     // Send Telegram notification (non-blocking)
     sendAlertNotification({
@@ -79,7 +103,7 @@ export async function POST(request: NextRequest) {
     console.error("Alert error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -49,3 +49,17 @@ export interface PusherHeartbeat {
   deviceId: string;
   timestamp: string;
 }
+
+export interface AlarmStateData {
+  deviceId: string;
+  alarmActive: boolean;
+  triggeredAt: string | null;
+  stoppedAt: string | null;
+  triggerCount: number;
+}
+
+export interface PusherAlarmChange {
+  deviceId: string;
+  alarmActive: boolean;
+  triggeredAt: string | null;
+}

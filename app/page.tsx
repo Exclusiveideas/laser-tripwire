@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { StatusCard } from "@/components/Dashboard/StatusCard";
 import { StatsCard } from "@/components/Dashboard/StatsCard";
 import { LatestAlert } from "@/components/Dashboard/LatestAlert";
 import { AlertHistory } from "@/components/Dashboard/AlertHistory";
+import { AlarmBanner } from "@/components/Dashboard/AlarmBanner";
 import { ArmToggle } from "@/components/Dashboard/ArmToggle";
 import {
   PusherProvider,
@@ -15,7 +16,13 @@ import { useStatus } from "@/hooks/useStatus";
 import { useTheme } from "@/hooks/useTheme";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import type { PusherNewAlert, PusherStatusChange, AlertData } from "@/types";
+import type {
+  PusherNewAlert,
+  PusherStatusChange,
+  PusherAlarmChange,
+  AlertData,
+  AlarmStateData,
+} from "@/types";
 
 function DashboardShell() {
   const { alerts, loading: alertsLoading, addAlert } = useAlerts();
@@ -25,6 +32,16 @@ function DashboardShell() {
     updateStatus,
     refresh: refreshStatus,
   } = useStatus();
+  const [alarm, setAlarm] = useState<AlarmStateData | null>(null);
+
+  useEffect(() => {
+    fetch("/api/alarm/active")
+      .then((res) => res.json())
+      .then((data: AlarmStateData | { alarmActive: false }) => {
+        if (data.alarmActive) setAlarm(data as AlarmStateData);
+      })
+      .catch(console.error);
+  }, []);
 
   const handleNewAlert = useCallback(
     (pusherAlert: PusherNewAlert) => {
@@ -54,10 +71,35 @@ function DashboardShell() {
     [updateStatus],
   );
 
+  const handleAlarmChange = useCallback((change: PusherAlarmChange) => {
+    if (change.alarmActive) {
+      setAlarm({
+        deviceId: change.deviceId,
+        alarmActive: true,
+        triggeredAt: change.triggeredAt,
+        stoppedAt: null,
+        triggerCount: 0,
+      });
+    } else {
+      setAlarm(null);
+    }
+  }, []);
+
+  const handleStopAlarm = useCallback(async (deviceId: string) => {
+    const res = await fetch("/api/alarm/stop", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ device_id: deviceId }),
+    });
+    if (!res.ok) throw new Error("Failed to stop alarm");
+    setAlarm(null);
+  }, []);
+
   return (
     <PusherProvider
       onNewAlert={handleNewAlert}
       onStatusChange={handleStatusChange}
+      onAlarmChange={handleAlarmChange}
     >
       <DashboardContent
         alerts={alerts}
@@ -65,6 +107,8 @@ function DashboardShell() {
         status={status}
         statusLoading={statusLoading}
         updateStatus={updateStatus}
+        alarm={alarm}
+        onStopAlarm={handleStopAlarm}
       />
     </PusherProvider>
   );
@@ -76,12 +120,16 @@ function DashboardContent({
   status,
   statusLoading,
   updateStatus,
+  alarm,
+  onStopAlarm,
 }: {
   alerts: AlertData[];
   alertsLoading: boolean;
   status: ReturnType<typeof useStatus>["status"];
   statusLoading: boolean;
   updateStatus: ReturnType<typeof useStatus>["updateStatus"];
+  alarm: AlarmStateData | null;
+  onStopAlarm: (deviceId: string) => Promise<void>;
 }) {
   const { soundEnabled, setSoundEnabled } = usePusherContext();
   const { theme, toggle: toggleTheme } = useTheme();
@@ -228,6 +276,11 @@ function DashboardContent({
 
       {/* Main Content - Bento Grid */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Alarm Banner */}
+        <div className="mb-4">
+          <AlarmBanner alarm={alarm} onStop={onStopAlarm} />
+        </div>
+
         {/* Top Row: Status + Stats + Device Info */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-4">
           <div
@@ -307,10 +360,7 @@ function DashboardContent({
         </div>
 
         {/* Bottom Row: Alert History */}
-        <div
-          className="animate-fade-in"
-          style={{ animationDelay: "240ms" }}
-        >
+        <div className="animate-fade-in" style={{ animationDelay: "240ms" }}>
           <AlertHistory alerts={alerts} loading={alertsLoading} />
         </div>
 

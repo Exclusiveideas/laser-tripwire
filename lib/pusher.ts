@@ -40,3 +40,12 @@ export async function triggerHeartbeat(data: {
   const pusher = getPusher();
   await pusher.trigger("tripwire-alerts", "heartbeat", data);
 }
+
+export async function triggerAlarmChange(data: {
+  deviceId: string;
+  alarmActive: boolean;
+  triggeredAt: string | null;
+}) {
+  const pusher = getPusher();
+  await pusher.trigger("tripwire-alerts", "alarm-change", data);
+}
