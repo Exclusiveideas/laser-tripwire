@@ -18,7 +18,7 @@ export function getPusher(): Pusher {
 export async function triggerNewAlert(data: {
   id: string;
   timestamp: string;
-  imageUrl: string;
+  imageUrl: string | null;
   triggerCount: number;
 }) {
   const pusher = getPusher();

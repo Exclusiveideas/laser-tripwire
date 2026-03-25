@@ -22,7 +22,7 @@ export async function sendAlertNotification(alert: {
   deviceId: string;
   timestamp: Date;
   triggerCount: number;
-  imageUrl: string;
+  imageUrl: string | null;
 }) {
   const telegramBot = getBot();
   const chatId = getChatId();
@@ -35,10 +35,16 @@ export async function sendAlertNotification(alert: {
     `📊 Alert #${alert.triggerCount}`,
   ].join("\n");
 
-  await telegramBot.sendPhoto(chatId, alert.imageUrl, {
-    caption,
-    parse_mode: "Markdown",
-  });
+  if (alert.imageUrl) {
+    await telegramBot.sendPhoto(chatId, alert.imageUrl, {
+      caption,
+      parse_mode: "Markdown",
+    });
+  } else {
+    await telegramBot.sendMessage(chatId, caption, {
+      parse_mode: "Markdown",
+    });
+  }
 }
 
 export async function sendStatusMessage() {
@@ -118,7 +124,11 @@ export function setupBotCommands() {
 
     for (const alert of alerts) {
       const caption = `📸 Alert #${alert.triggerCount} - ${alert.timestamp.toLocaleString()}`;
-      await telegramBot.sendPhoto(chatId, alert.imageUrl, { caption });
+      if (alert.imageUrl) {
+        await telegramBot.sendPhoto(chatId, alert.imageUrl, { caption });
+      } else {
+        await telegramBot.sendMessage(chatId, caption);
+      }
     }
   });
 }

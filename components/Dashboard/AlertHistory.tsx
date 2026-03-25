@@ -19,10 +19,7 @@ export function AlertHistory({ alerts, loading }: AlertHistoryProps) {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-28 animate-shimmer rounded-xl"
-            />
+            <div key={i} className="h-28 animate-shimmer rounded-xl" />
           ))}
         </div>
       </Card>
@@ -66,11 +63,29 @@ export function AlertHistory({ alerts, loading }: AlertHistoryProps) {
               key={alert.id}
               className="group relative rounded-xl overflow-hidden cursor-pointer border border-transparent hover:border-amber/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glow"
             >
-              <img
-                src={alert.imageUrl}
-                alt={`Alert #${alert.triggerCount}`}
-                className="w-full h-28 object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
+              {alert.imageUrl ? (
+                <img
+                  src={alert.imageUrl}
+                  alt={`Alert #${alert.triggerCount}`}
+                  className="w-full h-28 object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div className="w-full h-28 bg-surface-elevated flex items-center justify-center">
+                  <svg
+                    className="w-6 h-6 text-muted"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
               <div className="absolute bottom-1.5 left-2 right-2">
                 <span className="text-white/80 text-[10px] font-mono leading-none">

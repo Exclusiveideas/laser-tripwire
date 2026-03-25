@@ -13,7 +13,7 @@ model Alert {
   timestamp    DateTime @default(now())
   triggerCount Int
   deviceId     String
-  imageUrl     String
+  imageUrl     String?
   acknowledged Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

@@ -3,7 +3,7 @@ export interface AlertData {
   timestamp: string;
   triggerCount: number;
   deviceId: string;
-  imageUrl: string;
+  imageUrl: string | null;
   acknowledged: boolean;
   createdAt: string;
   updatedAt: string;
@@ -36,7 +36,7 @@ export interface AlertsResponse {
 export interface PusherNewAlert {
   id: string;
   timestamp: string;
-  imageUrl: string;
+  imageUrl: string | null;
   triggerCount: number;
 }
 

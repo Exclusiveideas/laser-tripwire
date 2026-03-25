@@ -49,9 +49,7 @@ export function LatestAlert({ alert, loading }: LatestAlertProps) {
           <p className="text-sm font-medium text-muted-light font-heading">
             No alerts recorded
           </p>
-          <p className="text-xs text-muted mt-1">
-            Monitoring for intrusions
-          </p>
+          <p className="text-xs text-muted mt-1">Monitoring for intrusions</p>
         </div>
       </Card>
     );
@@ -72,31 +70,55 @@ export function LatestAlert({ alert, loading }: LatestAlertProps) {
             </span>
           </div>
         </div>
-        <div
-          className="relative cursor-pointer group mx-4 mb-4 rounded-xl overflow-hidden"
-          onClick={() => setFullscreen(true)}
-        >
-          <img
-            src={alert.imageUrl}
-            alt={`Security alert capture #${alert.triggerCount}`}
-            className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-          <div className="absolute bottom-4 left-4 flex items-center gap-3">
+        {alert.imageUrl ? (
+          <div
+            className="relative cursor-pointer group mx-4 mb-4 rounded-xl overflow-hidden"
+            onClick={() => setFullscreen(true)}
+          >
+            <img
+              src={alert.imageUrl}
+              alt={`Security alert capture #${alert.triggerCount}`}
+              className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+            <div className="absolute bottom-4 left-4 flex items-center gap-3">
+              <span className="bg-red text-white text-[11px] px-3 py-1 rounded-full font-semibold tracking-wide">
+                ALERT #{alert.triggerCount}
+              </span>
+              <span className="text-white/60 text-[11px] font-mono">
+                {alert.deviceId}
+              </span>
+            </div>
+            <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-sm text-white/70 text-[11px] px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              Click to expand
+            </div>
+          </div>
+        ) : (
+          <div className="mx-4 mb-4 rounded-xl bg-surface-elevated border border-border flex flex-col items-center justify-center h-72">
+            <svg
+              className="w-10 h-10 text-muted mb-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
             <span className="bg-red text-white text-[11px] px-3 py-1 rounded-full font-semibold tracking-wide">
               ALERT #{alert.triggerCount}
             </span>
-            <span className="text-white/60 text-[11px] font-mono">
-              {alert.deviceId}
+            <span className="text-muted text-[11px] font-mono mt-2">
+              {alert.deviceId} — No image captured
             </span>
           </div>
-          <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-sm text-white/70 text-[11px] px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            Click to expand
-          </div>
-        </div>
+        )}
       </Card>
 
-      {fullscreen && (
+      {fullscreen && alert.imageUrl && (
         <div
           className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in-scale"
           onClick={() => setFullscreen(false)}

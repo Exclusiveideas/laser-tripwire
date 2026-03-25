@@ -6,9 +6,31 @@ import { triggerNewAlert, triggerAlarmChange } from "@/lib/pusher";
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.formData();
+    const contentType = request.headers.get("content-type") || "";
+    const isJson = contentType.includes("application/json");
 
-    const apiKey = formData.get("api_key") as string;
+    let apiKey: string;
+    let deviceId: string;
+    let triggerCount: number;
+    let timestamp: string;
+    let imageFile: File | null = null;
+
+    if (isJson) {
+      const body = await request.json();
+      apiKey = body.api_key;
+      deviceId = body.device_id || "esp32-cam-01";
+      triggerCount = body.trigger_count ?? 1;
+      timestamp = body.timestamp || new Date().toISOString();
+    } else {
+      const formData = await request.formData();
+      apiKey = formData.get("api_key") as string;
+      deviceId = (formData.get("device_id") as string) || "esp32-cam-01";
+      triggerCount = parseInt(formData.get("trigger_count") as string) || 1;
+      timestamp =
+        (formData.get("timestamp") as string) || new Date().toISOString();
+      imageFile = formData.get("image") as File | null;
+    }
+
     if (apiKey !== process.env.API_KEY) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
@@ -27,23 +49,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const imageFile = formData.get("image") as File;
-    if (!imageFile) {
-      return NextResponse.json(
-        { success: false, message: "No image provided" },
-        { status: 400 },
-      );
+    // Upload image to Cloudinary if present
+    let imageUrl: string | null = null;
+    if (imageFile) {
+      const arrayBuffer = await imageFile.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      imageUrl = await uploadImage(buffer);
     }
-
-    const timestamp =
-      (formData.get("timestamp") as string) || new Date().toISOString();
-    const triggerCount = parseInt(formData.get("trigger_count") as string) || 1;
-    const deviceId = (formData.get("device_id") as string) || "esp32-cam-01";
-
-    // Upload image to Cloudinary
-    const arrayBuffer = await imageFile.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const imageUrl = await uploadImage(buffer);
 
     // Save alert to database
     const alert = await prisma.alert.create({

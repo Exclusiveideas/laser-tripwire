@@ -162,11 +162,29 @@ export default function AlertsPage() {
                   }}
                 >
                   <div className="relative">
-                    <img
-                      src={alert.imageUrl}
-                      alt={`Security alert #${alert.triggerCount}`}
-                      className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
+                    {alert.imageUrl ? (
+                      <img
+                        src={alert.imageUrl}
+                        alt={`Security alert #${alert.triggerCount}`}
+                        className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="w-full h-48 bg-surface-elevated flex items-center justify-center">
+                        <svg
+                          className="w-8 h-8 text-muted"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
                     <span className="absolute top-3 right-3 bg-amber/90 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold tracking-wide">
                       #{alert.triggerCount}
@@ -221,11 +239,30 @@ export default function AlertsPage() {
           aria-label="Alert image viewer"
         >
           <div className="relative max-w-5xl w-full">
-            <img
-              src={selectedAlert.imageUrl}
-              alt={`Security alert #${selectedAlert.triggerCount}`}
-              className="w-full h-auto rounded-2xl shadow-2xl"
-            />
+            {selectedAlert.imageUrl ? (
+              <img
+                src={selectedAlert.imageUrl}
+                alt={`Security alert #${selectedAlert.triggerCount}`}
+                className="w-full h-auto rounded-2xl shadow-2xl"
+              />
+            ) : (
+              <div className="w-full h-96 bg-surface rounded-2xl shadow-2xl flex flex-col items-center justify-center">
+                <svg
+                  className="w-12 h-12 text-muted mb-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <span className="text-muted text-sm">No image captured</span>
+              </div>
+            )}
             <button
               onClick={() => setSelectedAlert(null)}
               className="absolute top-4 right-4 bg-white/10 backdrop-blur-md text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-white/20 transition-colors"
